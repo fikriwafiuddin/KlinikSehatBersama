@@ -1,21 +1,21 @@
-import { Form, Head } from '@inertiajs/react';
-import { Pencil, Pill, Plus, Save, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import MedicineController from '@/actions/App/Http/Controllers/Admin/MedicineController';
-import { ConfirmDialog } from '@/components/clinic/confirm-dialog';
-import { DataTable, type Column } from '@/components/clinic/data-table';
-import { DialogForm } from '@/components/clinic/dialog-form';
-import { ErrorAlert } from '@/components/clinic/error-alert';
-import { FormField } from '@/components/clinic/form-field';
-import { Money } from '@/components/clinic/money';
-import { PageHeader } from '@/components/clinic/page-header';
-import { Pagination } from '@/components/clinic/pagination';
-import { SearchInput } from '@/components/clinic/search-input';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { destroy, index } from '@/routes/admin/medicines';
-import type { Medicine, Paginated } from '@/types';
+import { Form, Head } from "@inertiajs/react";
+import { Pencil, Pill, Plus, Save, Trash2 } from "lucide-react";
+import { useState } from "react";
+import MedicineController from "@/actions/App/Http/Controllers/Admin/MedicineController";
+import { ConfirmDialog } from "@/components/clinic/confirm-dialog";
+import { DataTable, type Column } from "@/components/clinic/data-table";
+import { DialogForm } from "@/components/clinic/dialog-form";
+import { ErrorAlert } from "@/components/clinic/error-alert";
+import { FormField } from "@/components/clinic/form-field";
+import { Money } from "@/components/clinic/money";
+import { PageHeader } from "@/components/clinic/page-header";
+import { Pagination } from "@/components/clinic/pagination";
+import { SearchInput } from "@/components/clinic/search-input";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { destroy, index } from "@/routes/admin/medicines";
+import type { Medicine, Paginated } from "@/types";
 
 type Props = {
     medicines: Paginated<Medicine>;
@@ -30,8 +30,8 @@ export default function MedicinesIndex({ medicines, filters }: Props) {
 
     const columns: Column<Medicine>[] = [
         {
-            key: 'nama_obat',
-            header: 'Nama Obat',
+            key: "nama_obat",
+            header: "Nama Obat",
             cell: (medicine) => (
                 <div className="flex items-center gap-3">
                     <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
@@ -47,15 +47,15 @@ export default function MedicinesIndex({ medicines, filters }: Props) {
             ),
         },
         {
-            key: 'harga_obat',
-            header: 'Harga',
-            align: 'right',
+            key: "harga_obat",
+            header: "Harga",
+            align: "right",
             cell: (medicine) => <Money value={medicine.harga_obat} />,
         },
         {
-            key: 'stok',
-            header: 'Stok',
-            align: 'center',
+            key: "stok",
+            header: "Stok",
+            align: "center",
             cell: (medicine) =>
                 medicine.stok === 0 ? (
                     <Badge>Habis</Badge>
@@ -64,9 +64,9 @@ export default function MedicinesIndex({ medicines, filters }: Props) {
                 ),
         },
         {
-            key: 'aksi',
-            header: 'Aksi',
-            align: 'right',
+            key: "aksi",
+            header: "Aksi",
+            align: "right",
             cell: (medicine) => (
                 <div className="flex justify-end gap-1">
                     <Button
@@ -103,89 +103,91 @@ export default function MedicinesIndex({ medicines, filters }: Props) {
     return (
         <>
             <Head title="Obat" />
-            <PageHeader
-                title="Obat"
-                description="Master obat, harga, dan stok yang diperiksa saat dokter membuat resep."
-                actions={
-                    <Button
-                        onClick={() => {
-                            setEditing(null);
-                            setDialogOpen(true);
-                        }}
-                    >
-                        <Plus />
-                        Tambah Obat
-                    </Button>
-                }
-            />
-
-            <div className="space-y-4">
-                <SearchInput
-                    action={index().url}
-                    defaultValue={filters.q}
-                    placeholder="Cari kode atau nama obat..."
-                />
-                <ErrorAlert keys={['obat']} />
-                <DataTable
-                    columns={columns}
-                    rows={medicines.data}
-                    rowKey={(medicine) => medicine.id}
-                    emptyTitle="Belum ada obat"
-                    emptyDescription="Tambahkan obat agar dokter dapat membuat resep."
-                />
-                {medicines.data.length > 0 && (
-                    <Pagination paginated={medicines} />
-                )}
-            </div>
-
-            <DialogForm
-                open={dialogOpen}
-                onOpenChange={(open) => {
-                    setDialogOpen(open);
-                    if (!open) {
-                        setEditing(null);
+            <div className="px-4 py-6">
+                <PageHeader
+                    title="Obat"
+                    description="Master obat, harga, dan stok yang diperiksa saat dokter membuat resep."
+                    actions={
+                        <Button
+                            onClick={() => {
+                                setEditing(null);
+                                setDialogOpen(true);
+                            }}
+                        >
+                            <Plus />
+                            Tambah Obat
+                        </Button>
                     }
-                }}
-                title={editing ? 'Edit Obat' : 'Tambah Obat'}
-                description="Harga dan stok dipakai saat menghitung tagihan dan memeriksa ketersediaan resep."
-            >
-                {editing ? (
-                    <Form
-                        key={editing.id}
-                        {...MedicineController.update.form(editing.id)}
-                        options={{ preserveScroll: true }}
-                        onSuccess={() => setDialogOpen(false)}
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <MedicineFields
-                                errors={errors}
-                                processing={processing}
-                                medicine={editing}
-                                idPrefix="edit"
-                                onCancel={() => setDialogOpen(false)}
-                            />
-                        )}
-                    </Form>
-                ) : (
-                    <Form
-                        {...MedicineController.store.form()}
-                        options={{ preserveScroll: true }}
-                        onSuccess={() => setDialogOpen(false)}
-                        resetOnSuccess
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <MedicineFields
-                                errors={errors}
-                                processing={processing}
-                                idPrefix="create"
-                                onCancel={() => setDialogOpen(false)}
-                            />
-                        )}
-                    </Form>
-                )}
-            </DialogForm>
+                />
+
+                <div className="space-y-4">
+                    <SearchInput
+                        action={index().url}
+                        defaultValue={filters.q}
+                        placeholder="Cari kode atau nama obat..."
+                    />
+                    <ErrorAlert keys={["obat"]} />
+                    <DataTable
+                        columns={columns}
+                        rows={medicines.data}
+                        rowKey={(medicine) => medicine.id}
+                        emptyTitle="Belum ada obat"
+                        emptyDescription="Tambahkan obat agar dokter dapat membuat resep."
+                    />
+                    {medicines.data.length > 0 && (
+                        <Pagination paginated={medicines} />
+                    )}
+                </div>
+
+                <DialogForm
+                    open={dialogOpen}
+                    onOpenChange={(open) => {
+                        setDialogOpen(open);
+                        if (!open) {
+                            setEditing(null);
+                        }
+                    }}
+                    title={editing ? "Edit Obat" : "Tambah Obat"}
+                    description="Harga dan stok dipakai saat menghitung tagihan dan memeriksa ketersediaan resep."
+                >
+                    {editing ? (
+                        <Form
+                            key={editing.id}
+                            {...MedicineController.update.form(editing.id)}
+                            options={{ preserveScroll: true }}
+                            onSuccess={() => setDialogOpen(false)}
+                            className="space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <MedicineFields
+                                    errors={errors}
+                                    processing={processing}
+                                    medicine={editing}
+                                    idPrefix="edit"
+                                    onCancel={() => setDialogOpen(false)}
+                                />
+                            )}
+                        </Form>
+                    ) : (
+                        <Form
+                            {...MedicineController.store.form()}
+                            options={{ preserveScroll: true }}
+                            onSuccess={() => setDialogOpen(false)}
+                            resetOnSuccess
+                            className="space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <MedicineFields
+                                    errors={errors}
+                                    processing={processing}
+                                    idPrefix="create"
+                                    onCancel={() => setDialogOpen(false)}
+                                />
+                            )}
+                        </Form>
+                    )}
+                </DialogForm>
+            </div>
         </>
     );
 }
@@ -281,5 +283,5 @@ function MedicineFields({
 }
 
 MedicinesIndex.layout = {
-    breadcrumbs: [{ title: 'Obat', href: index().url }],
+    breadcrumbs: [{ title: "Obat", href: index().url }],
 };

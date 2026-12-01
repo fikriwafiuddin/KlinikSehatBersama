@@ -1,23 +1,23 @@
-import { Form, Head, Link, useForm } from '@inertiajs/react';
-import { ArrowRightLeft, CalendarDays, Check, UserX } from 'lucide-react';
-import { useState } from 'react';
-import DoctorAttendanceController from '@/actions/App/Http/Controllers/Admin/DoctorAttendanceController';
-import PatientTransferController from '@/actions/App/Http/Controllers/Admin/PatientTransferController';
-import { AlertBox } from '@/components/clinic/alert-box';
-import { ErrorAlert } from '@/components/clinic/error-alert';
-import { FormCard } from '@/components/clinic/form-card';
-import { FormField } from '@/components/clinic/form-field';
-import { FormSelect } from '@/components/clinic/form-select';
-import { PageHeader } from '@/components/clinic/page-header';
-import { StatusBadge } from '@/components/clinic/status-badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { formatDate } from '@/lib/format';
-import { index } from '@/routes/admin/attendance';
-import { index as visitsIndex } from '@/routes/admin/visits';
-import type { AttendanceDoctor, SelectOption } from '@/types';
+import { Form, Head, Link, useForm } from "@inertiajs/react";
+import { ArrowRightLeft, CalendarDays, Check, UserX } from "lucide-react";
+import { useState } from "react";
+import DoctorAttendanceController from "@/actions/App/Http/Controllers/Admin/DoctorAttendanceController";
+import PatientTransferController from "@/actions/App/Http/Controllers/Admin/PatientTransferController";
+import { AlertBox } from "@/components/clinic/alert-box";
+import { ErrorAlert } from "@/components/clinic/error-alert";
+import { FormCard } from "@/components/clinic/form-card";
+import { FormField } from "@/components/clinic/form-field";
+import { FormSelect } from "@/components/clinic/form-select";
+import { PageHeader } from "@/components/clinic/page-header";
+import { StatusBadge } from "@/components/clinic/status-badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { formatDate } from "@/lib/format";
+import { index } from "@/routes/admin/attendance";
+import { index as visitsIndex } from "@/routes/admin/visits";
+import type { AttendanceDoctor, SelectOption } from "@/types";
 
 type Props = {
     tanggal: string;
@@ -28,131 +28,62 @@ export default function AttendanceIndex({ tanggal, doctors }: Props) {
     return (
         <>
             <Head title="Kehadiran Dokter" />
-            <PageHeader
-                title="Kehadiran Dokter"
-                description="Ubah status kehadiran dokter. Jika dokter tidak hadir, pasien yang menunggu dipindahkan ke dokter pengganti yang berjadwal hari itu."
-            />
+            <div className="px-4 py-6">
+                <PageHeader
+                    title="Kehadiran Dokter"
+                    description="Ubah status kehadiran dokter. Jika dokter tidak hadir, pasien yang menunggu dipindahkan ke dokter pengganti yang berjadwal hari itu."
+                />
 
-            <Form
-                action={index().url}
-                method="get"
-                options={{ preserveScroll: true }}
-                className="mb-4 flex flex-wrap items-end gap-2"
-            >
-                {() => (
-                    <>
-                        <FormField label="Tanggal" htmlFor="tanggal">
-                            <Input
-                                id="tanggal"
-                                name="tanggal"
-                                type="date"
-                                defaultValue={tanggal}
-                                className="w-44"
-                            />
-                        </FormField>
-                        <Button type="submit" variant="secondary">
-                            <CalendarDays />
-                            Tampilkan
-                        </Button>
-                    </>
-                )}
-            </Form>
+                <Form
+                    action={index().url}
+                    method="get"
+                    options={{ preserveScroll: true }}
+                    className="mb-4 flex flex-wrap items-end gap-2"
+                >
+                    {() => (
+                        <>
+                            <FormField label="Tanggal" htmlFor="tanggal">
+                                <Input
+                                    id="tanggal"
+                                    name="tanggal"
+                                    type="date"
+                                    defaultValue={tanggal}
+                                    className="w-44"
+                                />
+                            </FormField>
+                            <Button type="submit" variant="secondary">
+                                <CalendarDays />
+                                Tampilkan
+                            </Button>
+                        </>
+                    )}
+                </Form>
 
-            <ErrorAlert
-                keys={[
-                    'id_dokter',
-                    'id_dokter_tujuan',
-                    'id_kunjungan',
-                    'alasan',
-                ]}
-            />
+                <ErrorAlert
+                    keys={[
+                        "id_dokter",
+                        "id_dokter_tujuan",
+                        "id_kunjungan",
+                        "alasan",
+                    ]}
+                />
 
-            {doctors.length === 0 ? (
-                <AlertBox tone="info">
-                    Tidak ada dokter yang berjadwal pada {formatDate(tanggal)}.
-                </AlertBox>
-            ) : (
-                <div className="grid gap-4 lg:grid-cols-2">
-                    {doctors.map((doctor) => (
-                        <FormCard
-                            key={`${doctor.id}-${doctor.status}`}
-                            title={doctor.nama}
-                            description={`${doctor.spesialisasi ?? 'Umum'} • ${doctor.jam_mulai ?? ''}–${doctor.jam_selesai ?? ''} • ${doctor.menunggu} pasien menunggu`}
-                            actions={<StatusBadge status={doctor.status} />}
-                        >
-                            <div className="space-y-4">
-                                {doctor.status === 'hadir' ? (
-                                    <Form
-                                        {...DoctorAttendanceController.update.form(
-                                            doctor.id,
-                                        )}
-                                        options={{ preserveScroll: true }}
-                                    >
-                                        {({ processing }) => (
-                                            <>
-                                                <input
-                                                    type="hidden"
-                                                    name="tanggal"
-                                                    value={tanggal}
-                                                />
-                                                <input
-                                                    type="hidden"
-                                                    name="status"
-                                                    value="tidak hadir"
-                                                />
-                                                <ErrorAlert
-                                                    keys={['tanggal', 'status']}
-                                                />
-                                                <Button
-                                                    type="submit"
-                                                    variant="outline"
-                                                    disabled={processing}
-                                                >
-                                                    <UserX />
-                                                    Tandai Tidak Hadir
-                                                </Button>
-                                            </>
-                                        )}
-                                    </Form>
-                                ) : (
-                                    <>
-                                        <AlertBox
-                                            tone="danger"
-                                            title="Dokter tidak hadir"
-                                        >
-                                            Pasien terdaftar harus dipindahkan
-                                            ke dokter lain yang berjadwal hari
-                                            ini (BR-08).
-                                        </AlertBox>
-
-                                        {doctor.pengganti.length === 0 ? (
-                                            <AlertBox tone="warning">
-                                                Tidak ada dokter pengganti yang
-                                                berjadwal dan hadir pada{' '}
-                                                {formatDate(tanggal)}. Beritahu
-                                                pasien untuk menjadwal ulang
-                                                atau batalkan pendaftarannya di{' '}
-                                                <Link
-                                                    href={visitsIndex().url}
-                                                    className="underline"
-                                                >
-                                                    daftar pendaftaran
-                                                </Link>
-                                                .
-                                            </AlertBox>
-                                        ) : doctor.pasien_menunggu.length ===
-                                          0 ? (
-                                            <AlertBox tone="info">
-                                                Tidak ada pasien menunggu pada
-                                                dokter ini.
-                                            </AlertBox>
-                                        ) : (
-                                            <TransferPanel
-                                                doctor={doctor}
-                                                tanggal={tanggal}
-                                            />
-                                        )}
-
+                {doctors.length === 0 ? (
+                    <AlertBox tone="info">
+                        Tidak ada dokter yang berjadwal pada{" "}
+                        {formatDate(tanggal)}.
+                    </AlertBox>
+                ) : (
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        {doctors.map((doctor) => (
+                            <FormCard
+                                key={`${doctor.id}-${doctor.status}`}
+                                title={doctor.nama}
+                                description={`${doctor.spesialisasi ?? "Umum"} • ${doctor.jam_mulai ?? ""}–${doctor.jam_selesai ?? ""} • ${doctor.menunggu} pasien menunggu`}
+                                actions={<StatusBadge status={doctor.status} />}
+                            >
+                                <div className="space-y-4">
+                                    {doctor.status === "hadir" ? (
                                         <Form
                                             {...DoctorAttendanceController.update.form(
                                                 doctor.id,
@@ -169,32 +100,112 @@ export default function AttendanceIndex({ tanggal, doctors }: Props) {
                                                     <input
                                                         type="hidden"
                                                         name="status"
-                                                        value="hadir"
+                                                        value="tidak hadir"
+                                                    />
+                                                    <ErrorAlert
+                                                        keys={[
+                                                            "tanggal",
+                                                            "status",
+                                                        ]}
                                                     />
                                                     <Button
                                                         type="submit"
                                                         variant="outline"
                                                         disabled={processing}
                                                     >
-                                                        <Check />
-                                                        Tandai Hadir Kembali
+                                                        <UserX />
+                                                        Tandai Tidak Hadir
                                                     </Button>
                                                 </>
                                             )}
                                         </Form>
-                                    </>
-                                )}
-                            </div>
-                        </FormCard>
-                    ))}
-                </div>
-            )}
+                                    ) : (
+                                        <>
+                                            <AlertBox
+                                                tone="danger"
+                                                title="Dokter tidak hadir"
+                                            >
+                                                Pasien terdaftar harus
+                                                dipindahkan ke dokter lain yang
+                                                berjadwal hari ini (BR-08).
+                                            </AlertBox>
+
+                                            {doctor.pengganti.length === 0 ? (
+                                                <AlertBox tone="warning">
+                                                    Tidak ada dokter pengganti
+                                                    yang berjadwal dan hadir
+                                                    pada {formatDate(tanggal)}.
+                                                    Beritahu pasien untuk
+                                                    menjadwal ulang atau
+                                                    batalkan pendaftarannya di{" "}
+                                                    <Link
+                                                        href={visitsIndex().url}
+                                                        className="underline"
+                                                    >
+                                                        daftar pendaftaran
+                                                    </Link>
+                                                    .
+                                                </AlertBox>
+                                            ) : doctor.pasien_menunggu
+                                                  .length === 0 ? (
+                                                <AlertBox tone="info">
+                                                    Tidak ada pasien menunggu
+                                                    pada dokter ini.
+                                                </AlertBox>
+                                            ) : (
+                                                <TransferPanel
+                                                    doctor={doctor}
+                                                    tanggal={tanggal}
+                                                />
+                                            )}
+
+                                            <Form
+                                                {...DoctorAttendanceController.update.form(
+                                                    doctor.id,
+                                                )}
+                                                options={{
+                                                    preserveScroll: true,
+                                                }}
+                                            >
+                                                {({ processing }) => (
+                                                    <>
+                                                        <input
+                                                            type="hidden"
+                                                            name="tanggal"
+                                                            value={tanggal}
+                                                        />
+                                                        <input
+                                                            type="hidden"
+                                                            name="status"
+                                                            value="hadir"
+                                                        />
+                                                        <Button
+                                                            type="submit"
+                                                            variant="outline"
+                                                            disabled={
+                                                                processing
+                                                            }
+                                                        >
+                                                            <Check />
+                                                            Tandai Hadir Kembali
+                                                        </Button>
+                                                    </>
+                                                )}
+                                            </Form>
+                                        </>
+                                    )}
+                                </div>
+                            </FormCard>
+                        ))}
+                    </div>
+                )}
+            </div>
         </>
     );
 }
 
 AttendanceIndex.layout = {
-    breadcrumbs: [{ title: 'Kehadiran Dokter', href: index().url }],
+    breadcrumbs: [{ title: "Kehadiran Dokter", href: index().url }],
 };
 
 function TransferPanel({
@@ -211,13 +222,13 @@ function TransferPanel({
     const penggantiOptions: SelectOption[] = doctor.pengganti.map(
         (candidate) => ({
             value: String(candidate.id),
-            label: `${candidate.nama}${candidate.spesialisasi ? ` — ${candidate.spesialisasi}` : ''}`,
+            label: `${candidate.nama}${candidate.spesialisasi ? ` — ${candidate.spesialisasi}` : ""}`,
         }),
     );
 
     const form = useForm({
         id_kunjungan: selected,
-        id_dokter_tujuan: '',
+        id_dokter_tujuan: "",
         alasan: `Dokter ${doctor.nama} tidak hadir.`,
         tanggal,
     });
@@ -228,7 +239,7 @@ function TransferPanel({
             : selected.filter((value) => value !== id);
 
         setSelected(next);
-        form.setData('id_kunjungan', next);
+        form.setData("id_kunjungan", next);
     };
 
     const selectAll = (checked: boolean) => {
@@ -237,7 +248,7 @@ function TransferPanel({
             : [];
 
         setSelected(next);
-        form.setData('id_kunjungan', next);
+        form.setData("id_kunjungan", next);
     };
 
     const allSelected =
@@ -299,7 +310,7 @@ function TransferPanel({
                         options={penggantiOptions}
                         value={form.data.id_dokter_tujuan || undefined}
                         onValueChange={(value) =>
-                            form.setData('id_dokter_tujuan', value)
+                            form.setData("id_dokter_tujuan", value)
                         }
                         placeholder="Pilih dokter pengganti..."
                         invalid={!!form.errors.id_dokter_tujuan}
@@ -315,7 +326,7 @@ function TransferPanel({
                         id={`alasan-${doctor.id}`}
                         value={form.data.alasan}
                         onChange={(event) =>
-                            form.setData('alasan', event.target.value)
+                            form.setData("alasan", event.target.value)
                         }
                         rows={2}
                         required
@@ -323,7 +334,7 @@ function TransferPanel({
                 </FormField>
             </div>
 
-            <ErrorAlert keys={['id_dokter', 'kunjungan']} />
+            <ErrorAlert keys={["id_dokter", "kunjungan"]} />
 
             <Button
                 type="submit"

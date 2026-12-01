@@ -1,27 +1,27 @@
-import { Form, Head } from '@inertiajs/react';
-import { Pencil, Plus, Save, UserRoundCog } from 'lucide-react';
-import { useState } from 'react';
-import UserController from '@/actions/App/Http/Controllers/Admin/UserController';
-import { DataTable, type Column } from '@/components/clinic/data-table';
-import { DialogForm } from '@/components/clinic/dialog-form';
-import { ErrorAlert } from '@/components/clinic/error-alert';
-import { FormField } from '@/components/clinic/form-field';
-import { FormSelect } from '@/components/clinic/form-select';
-import { PageHeader } from '@/components/clinic/page-header';
-import { Pagination } from '@/components/clinic/pagination';
-import { StatusBadge } from '@/components/clinic/status-badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import PasswordInput from '@/components/password-input';
-import { formatDateTime } from '@/lib/format';
-import { index } from '@/routes/admin/users';
+import { Form, Head } from "@inertiajs/react";
+import { Pencil, Plus, Save, UserRoundCog } from "lucide-react";
+import { useState } from "react";
+import UserController from "@/actions/App/Http/Controllers/Admin/UserController";
+import { DataTable, type Column } from "@/components/clinic/data-table";
+import { DialogForm } from "@/components/clinic/dialog-form";
+import { ErrorAlert } from "@/components/clinic/error-alert";
+import { FormField } from "@/components/clinic/form-field";
+import { FormSelect } from "@/components/clinic/form-select";
+import { PageHeader } from "@/components/clinic/page-header";
+import { Pagination } from "@/components/clinic/pagination";
+import { StatusBadge } from "@/components/clinic/status-badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import PasswordInput from "@/components/password-input";
+import { formatDateTime } from "@/lib/format";
+import { index } from "@/routes/admin/users";
 import type {
     DoctorOption,
     Paginated,
     RoleOption,
     StaffUser,
     UserRole,
-} from '@/types';
+} from "@/types";
 
 type Props = {
     users: Paginated<StaffUser>;
@@ -37,8 +37,8 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
 
     const columns: Column<StaffUser>[] = [
         {
-            key: 'name',
-            header: 'Nama',
+            key: "name",
+            header: "Nama",
             cell: (user) => (
                 <div className="flex items-center gap-3">
                     <div className="flex size-9 items-center justify-center rounded-full bg-primary/10">
@@ -54,8 +54,8 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
             ),
         },
         {
-            key: 'peran',
-            header: 'Peran',
+            key: "peran",
+            header: "Peran",
             cell: (user) =>
                 user.peran ? (
                     <StatusBadge
@@ -72,8 +72,8 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
                 ),
         },
         {
-            key: 'doctor',
-            header: 'Dokter Terhubung',
+            key: "doctor",
+            header: "Dokter Terhubung",
             cell: (user) =>
                 user.doctor ? (
                     <span>{user.doctor.nama}</span>
@@ -82,8 +82,8 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
                 ),
         },
         {
-            key: 'created_at',
-            header: 'Dibuat',
+            key: "created_at",
+            header: "Dibuat",
             cell: (user) => (
                 <span className="text-sm text-muted-foreground">
                     {formatDateTime(user.created_at)}
@@ -91,9 +91,9 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
             ),
         },
         {
-            key: 'aksi',
-            header: 'Aksi',
-            align: 'right',
+            key: "aksi",
+            header: "Aksi",
+            align: "right",
             cell: (user) => (
                 <div className="flex justify-end gap-1">
                     <Button
@@ -115,86 +115,88 @@ export default function UsersIndex({ users, doctors, roles }: Props) {
     return (
         <>
             <Head title="Pengguna" />
-            <PageHeader
-                title="Pengguna"
-                description="Akun staf klinik dan perannya. Akun dokter dihubungkan ke data dokter agar bisa memakai antrean."
-                actions={
-                    <Button
-                        onClick={() => {
-                            setEditing(null);
-                            setDialogOpen(true);
-                        }}
-                    >
-                        <Plus />
-                        Tambah Pengguna
-                    </Button>
-                }
-            />
-
-            <div className="space-y-4">
-                <ErrorAlert keys={['id_dokter']} />
-                <DataTable
-                    columns={columns}
-                    rows={users.data}
-                    rowKey={(user) => user.id}
-                    emptyTitle="Belum ada pengguna"
-                    emptyDescription="Tambahkan akun untuk Admin, Dokter, atau Kasir."
-                />
-                {users.data.length > 0 && <Pagination paginated={users} />}
-            </div>
-
-            <DialogForm
-                open={dialogOpen}
-                onOpenChange={(open) => {
-                    setDialogOpen(open);
-                    if (!open) {
-                        setEditing(null);
+            <div className="px-4 py-6">
+                <PageHeader
+                    title="Pengguna"
+                    description="Akun staf klinik dan perannya. Akun dokter dihubungkan ke data dokter agar bisa memakai antrean."
+                    actions={
+                        <Button
+                            onClick={() => {
+                                setEditing(null);
+                                setDialogOpen(true);
+                            }}
+                        >
+                            <Plus />
+                            Tambah Pengguna
+                        </Button>
                     }
-                }}
-                title={editing ? 'Edit Pengguna' : 'Tambah Pengguna'}
-                description="Peran menentukan menu yang dapat diakses. Akun dokter wajib dihubungkan ke data dokter."
-            >
-                {editing ? (
-                    <Form
-                        key={editing.id}
-                        {...UserController.update.form(editing.id)}
-                        options={{ preserveScroll: true }}
-                        onSuccess={() => setDialogOpen(false)}
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <UserFields
-                                errors={errors}
-                                processing={processing}
-                                user={editing}
-                                doctors={doctors}
-                                roles={roles}
-                                idPrefix="edit"
-                                onCancel={() => setDialogOpen(false)}
-                            />
-                        )}
-                    </Form>
-                ) : (
-                    <Form
-                        {...UserController.store.form()}
-                        options={{ preserveScroll: true }}
-                        onSuccess={() => setDialogOpen(false)}
-                        resetOnSuccess
-                        className="space-y-4"
-                    >
-                        {({ processing, errors }) => (
-                            <UserFields
-                                errors={errors}
-                                processing={processing}
-                                doctors={doctors}
-                                roles={roles}
-                                idPrefix="create"
-                                onCancel={() => setDialogOpen(false)}
-                            />
-                        )}
-                    </Form>
-                )}
-            </DialogForm>
+                />
+
+                <div className="space-y-4">
+                    <ErrorAlert keys={["id_dokter"]} />
+                    <DataTable
+                        columns={columns}
+                        rows={users.data}
+                        rowKey={(user) => user.id}
+                        emptyTitle="Belum ada pengguna"
+                        emptyDescription="Tambahkan akun untuk Admin, Dokter, atau Kasir."
+                    />
+                    {users.data.length > 0 && <Pagination paginated={users} />}
+                </div>
+
+                <DialogForm
+                    open={dialogOpen}
+                    onOpenChange={(open) => {
+                        setDialogOpen(open);
+                        if (!open) {
+                            setEditing(null);
+                        }
+                    }}
+                    title={editing ? "Edit Pengguna" : "Tambah Pengguna"}
+                    description="Peran menentukan menu yang dapat diakses. Akun dokter wajib dihubungkan ke data dokter."
+                >
+                    {editing ? (
+                        <Form
+                            key={editing.id}
+                            {...UserController.update.form(editing.id)}
+                            options={{ preserveScroll: true }}
+                            onSuccess={() => setDialogOpen(false)}
+                            className="space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <UserFields
+                                    errors={errors}
+                                    processing={processing}
+                                    user={editing}
+                                    doctors={doctors}
+                                    roles={roles}
+                                    idPrefix="edit"
+                                    onCancel={() => setDialogOpen(false)}
+                                />
+                            )}
+                        </Form>
+                    ) : (
+                        <Form
+                            {...UserController.store.form()}
+                            options={{ preserveScroll: true }}
+                            onSuccess={() => setDialogOpen(false)}
+                            resetOnSuccess
+                            className="space-y-4"
+                        >
+                            {({ processing, errors }) => (
+                                <UserFields
+                                    errors={errors}
+                                    processing={processing}
+                                    doctors={doctors}
+                                    roles={roles}
+                                    idPrefix="create"
+                                    onCancel={() => setDialogOpen(false)}
+                                />
+                            )}
+                        </Form>
+                    )}
+                </DialogForm>
+            </div>
         </>
     );
 }
@@ -216,11 +218,11 @@ function UserFields({
     idPrefix: string;
     onCancel: () => void;
 }) {
-    const [peran, setPeran] = useState<UserRole | null>(user?.peran ?? 'kasir');
+    const [peran, setPeran] = useState<UserRole | null>(user?.peran ?? "kasir");
 
     const doctorOptions = doctors.map((doctor) => ({
         value: String(doctor.id),
-        label: `${doctor.nama}${doctor.spesialisasi ? ` — ${doctor.spesialisasi}` : ''}`,
+        label: `${doctor.nama}${doctor.spesialisasi ? ` — ${doctor.spesialisasi}` : ""}`,
     }));
 
     return (
@@ -255,14 +257,14 @@ function UserFields({
                 </FormField>
             </div>
             <FormField
-                label={user ? 'Kata Sandi Baru' : 'Kata Sandi'}
+                label={user ? "Kata Sandi Baru" : "Kata Sandi"}
                 htmlFor={`${idPrefix}-password`}
                 error={errors.password}
                 required={!user}
                 hint={
                     user
-                        ? 'Kosongkan bila kata sandi tidak diubah.'
-                        : 'Minimal 8 karakter.'
+                        ? "Kosongkan bila kata sandi tidak diubah."
+                        : "Minimal 8 karakter."
                 }
             >
                 <PasswordInput
@@ -293,11 +295,11 @@ function UserFields({
                     label="Dokter"
                     htmlFor={`${idPrefix}-id_dokter`}
                     error={errors.id_dokter}
-                    required={peran === 'dokter'}
+                    required={peran === "dokter"}
                     hint={
-                        peran === 'dokter'
-                            ? 'Wajib diisi untuk akun dokter.'
-                            : 'Hanya dipakai untuk akun dokter.'
+                        peran === "dokter"
+                            ? "Wajib diisi untuk akun dokter."
+                            : "Hanya dipakai untuk akun dokter."
                     }
                 >
                     <FormSelect
@@ -306,7 +308,7 @@ function UserFields({
                         defaultValue={
                             user?.id_dokter ? String(user.id_dokter) : undefined
                         }
-                        disabled={peran !== 'dokter'}
+                        disabled={peran !== "dokter"}
                         placeholder="Pilih dokter..."
                         invalid={!!errors.id_dokter}
                     />
@@ -326,5 +328,5 @@ function UserFields({
 }
 
 UsersIndex.layout = {
-    breadcrumbs: [{ title: 'Pengguna', href: index().url }],
+    breadcrumbs: [{ title: "Pengguna", href: index().url }],
 };
