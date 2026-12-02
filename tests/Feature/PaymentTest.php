@@ -96,6 +96,21 @@ it('blocks cash while a claim is pending', function () {
         ->assertSessionHasErrors(['tagihan' => 'Masih ada klaim asuransi yang menunggu keputusan. Catat hasil klaim terlebih dahulu.']);
 });
 
+it('allows guests to view the insurance claim confirmation demo page without logging in', function () {
+    $visit = billableVisit();
+    $policy = InsurancePolicy::factory()->create(['id_pasien' => $visit->id_pasien, 'persen_tanggungan' => 80]);
+    $bill = app(BillingService::class)->generate($visit);
+    $claim = app(PaymentService::class)->submitInsurance($bill, $policy)->claim;
+
+    $this->get(route('insurance.confirm'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('insurance/confirm')
+            ->has('pending', 1)
+            ->where('pending.0.id', $claim->id)
+            ->has('decided', 0));
+});
+
 it('moves the shortfall to the patient when a claim is partially approved', function () {
     $visit = billableVisit();
     $policy = InsurancePolicy::factory()->create(['id_pasien' => $visit->id_pasien, 'persen_tanggungan' => 80]);
@@ -103,13 +118,12 @@ it('moves the shortfall to the patient when a claim is partially approved', func
     $payment = app(PaymentService::class)->submitInsurance($bill, $policy);
     $claim = $payment->claim;
 
-    $this->actingAs(User::factory()->cashier()->create())
-        ->patch(route('cashier.claims.update', $claim), [
-            'status' => ClaimStatus::Approved->value,
-            'jumlah_disetujui' => 100000,
-            'catatan' => 'Disetujui sebagian.',
-        ])
-        ->assertRedirect(route('cashier.bills.show', $visit));
+    $this->patch(route('insurance.claims.update', $claim), [
+        'status' => ClaimStatus::Approved->value,
+        'jumlah_disetujui' => 100000,
+        'catatan' => 'Disetujui sebagian.',
+    ])
+        ->assertRedirect(route('insurance.confirm'));
 
     $bill->refresh()->load('items');
 
@@ -135,12 +149,11 @@ it('makes the patient liable for everything when a claim is rejected', function 
     $bill = app(BillingService::class)->generate($visit);
     $payment = app(PaymentService::class)->submitInsurance($bill, $policy);
 
-    $this->actingAs(User::factory()->cashier()->create())
-        ->patch(route('cashier.claims.update', $payment->claim), [
-            'status' => ClaimStatus::Rejected->value,
-            'catatan' => 'Polis tidak aktif.',
-        ])
-        ->assertRedirect(route('cashier.bills.show', $visit));
+    $this->patch(route('insurance.claims.update', $payment->claim), [
+        'status' => ClaimStatus::Rejected->value,
+        'catatan' => 'Polis tidak aktif.',
+    ])
+        ->assertRedirect(route('insurance.confirm'));
 
     $bill->refresh()->load('items');
 
@@ -158,19 +171,16 @@ it('validates the claim decision with Indonesian messages', function () {
     $bill = app(BillingService::class)->generate($visit);
     $claim = app(PaymentService::class)->submitInsurance($bill, $policy)->claim;
 
-    $this->actingAs(User::factory()->cashier()->create())
-        ->patch(route('cashier.claims.update', $claim), ['status' => 'diajukan'])
+    $this->patch(route('insurance.claims.update', $claim), ['status' => 'diajukan'])
         ->assertSessionHasErrors(['status' => 'Hasil klaim tidak valid.']);
 
-    $this->actingAs(User::factory()->cashier()->create())
-        ->patch(route('cashier.claims.update', $claim), ['status' => ClaimStatus::Approved->value])
+    $this->patch(route('insurance.claims.update', $claim), ['status' => ClaimStatus::Approved->value])
         ->assertSessionHasErrors(['jumlah_disetujui' => 'Jumlah yang disetujui harus diisi.']);
 
-    $this->actingAs(User::factory()->cashier()->create())
-        ->patch(route('cashier.claims.update', $claim), [
-            'status' => ClaimStatus::Approved->value,
-            'jumlah_disetujui' => 200000,
-        ])
+    $this->patch(route('insurance.claims.update', $claim), [
+        'status' => ClaimStatus::Approved->value,
+        'jumlah_disetujui' => 200000,
+    ])
         ->assertSessionHasErrors(['jumlah_disetujui' => 'Jumlah disetujui tidak boleh melebihi jumlah diajukan (Rp 156000).']);
 
     expect($claim->refresh()->status)->toBe(ClaimStatus::Submitted);
@@ -194,9 +204,8 @@ it('closes the transaction only when every line has a clear status', function ()
         ->assertSessionHasErrors(['tagihan' => 'Masih ada klaim asuransi yang menunggu keputusan. Catat hasil klaim terlebih dahulu.']);
 
     // Rejected claim: status "belum lunas" is a clear status, so closing is allowed.
-    $this->actingAs($cashier)
-        ->patch(route('cashier.claims.update', $claim), ['status' => ClaimStatus::Rejected->value])
-        ->assertRedirect();
+    $this->patch(route('insurance.claims.update', $claim), ['status' => ClaimStatus::Rejected->value])
+        ->assertRedirect(route('insurance.confirm'));
 
     $this->actingAs($cashier)
         ->post(route('cashier.bills.close', $bill), ['catatan' => 'Pasien akan membayar di kemudian hari.'])

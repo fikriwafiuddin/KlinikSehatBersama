@@ -157,6 +157,7 @@ export type Bill = {
     updated_at: string;
     items?: BillItem[];
     payments?: Payment[];
+    visit?: Visit | null;
 };
 
 export type BillItem = {
@@ -178,6 +179,7 @@ export type Payment = {
     status: 'belum lunas' | 'menunggu klaim' | 'lunas';
     created_at: string;
     claim?: InsuranceClaim | null;
+    bill?: Bill | null;
 };
 
 export type InsuranceClaim = {
@@ -188,7 +190,10 @@ export type InsuranceClaim = {
     jumlah_disetujui: number | null;
     status: 'diajukan' | 'disetujui' | 'ditolak';
     catatan: string | null;
+    created_at: string;
+    updated_at: string;
     policy?: InsurancePolicy | null;
+    payment?: Payment | null;
 };
 
 export type Visit = {

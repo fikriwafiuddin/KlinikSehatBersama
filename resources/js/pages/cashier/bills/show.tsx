@@ -3,7 +3,6 @@ import {
     ArrowLeft,
     Banknote,
     Calculator,
-    FileCheck2,
     Lock,
     Save,
     ShieldCheck,
@@ -25,7 +24,6 @@ import { StatusBadge } from "@/components/clinic/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { index } from "@/routes/cashier/bills";
@@ -57,7 +55,6 @@ export default function BillShow({ visit, summary }: Props) {
 
     const [cashOpen, setCashOpen] = useState(false);
     const [insuranceOpen, setInsuranceOpen] = useState(false);
-    const [claimOpen, setClaimOpen] = useState(false);
     const [closeOpen, setCloseOpen] = useState(false);
 
     const bill = visit.bill ?? null;
@@ -373,9 +370,9 @@ export default function BillShow({ visit, summary }: Props) {
                                             sudah diajukan ke{" "}
                                             {pendingClaim.policy?.perusahaan ??
                                                 "perusahaan asuransi"}
-                                            . Catat hasil verifikasi dari
-                                            perusahaan asuransi, lalu pembayaran
-                                            pasien dapat dilanjutkan.
+                                            . Menunggu konfirmasi dari
+                                            perusahaan asuransi sebelum
+                                            pembayaran pasien dapat dilanjutkan.
                                         </AlertBox>
                                     )}
 
@@ -412,17 +409,6 @@ export default function BillShow({ visit, summary }: Props) {
                                                         polis asuransi.
                                                     </span>
                                                 )}
-                                            {pendingClaim && (
-                                                <Button
-                                                    variant="secondary"
-                                                    onClick={() =>
-                                                        setClaimOpen(true)
-                                                    }
-                                                >
-                                                    <FileCheck2 />
-                                                    Catat Hasil Klaim
-                                                </Button>
-                                            )}
                                             {summary.can_close && (
                                                 <Button
                                                     variant="outline"
@@ -534,15 +520,6 @@ export default function BillShow({ visit, summary }: Props) {
                     </Form>
                 </DialogForm>
 
-                {pendingClaim && (
-                    <ClaimResultDialog
-                        open={claimOpen}
-                        onOpenChange={setClaimOpen}
-                        claimId={pendingClaim.id}
-                        jumlahDiajukan={pendingClaim.jumlah_diajukan}
-                    />
-                )}
-
                 <DialogForm
                     open={closeOpen}
                     onOpenChange={setCloseOpen}
@@ -590,112 +567,6 @@ export default function BillShow({ visit, summary }: Props) {
                 </DialogForm>
             </div>
         </>
-    );
-}
-
-function ClaimResultDialog({
-    open,
-    onOpenChange,
-    claimId,
-    jumlahDiajukan,
-}: {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    claimId: number;
-    jumlahDiajukan: number;
-}) {
-    const [status, setStatus] = useState<"disetujui" | "ditolak">("disetujui");
-
-    return (
-        <DialogForm
-            open={open}
-            onOpenChange={onOpenChange}
-            title="Catat Hasil Klaim"
-            description="Salin keputusan perusahaan asuransi. Jika ditolak, seluruh biaya menjadi tanggungan pasien."
-        >
-            <Form
-                {...PaymentController.updateClaim.form(claimId)}
-                options={{ preserveScroll: true }}
-                onSuccess={() => onOpenChange(false)}
-                className="space-y-4"
-            >
-                {({ processing, errors: formErrors }) => (
-                    <>
-                        <ErrorAlert keys={["status", "jumlah_disetujui"]} />
-                        <FormField
-                            label="Keputusan Asuransi"
-                            htmlFor="status"
-                            error={formErrors.status}
-                            required
-                        >
-                            <RadioGroup
-                                name="status"
-                                value={status}
-                                onValueChange={(value) =>
-                                    setStatus(value as "disetujui" | "ditolak")
-                                }
-                                className="flex gap-6"
-                            >
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem
-                                        value="disetujui"
-                                        id="status-disetujui"
-                                    />
-                                    <Label htmlFor="status-disetujui">
-                                        Disetujui
-                                    </Label>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <RadioGroupItem
-                                        value="ditolak"
-                                        id="status-ditolak"
-                                    />
-                                    <Label htmlFor="status-ditolak">
-                                        Ditolak
-                                    </Label>
-                                </div>
-                            </RadioGroup>
-                        </FormField>
-                        {status === "disetujui" && (
-                            <FormField
-                                label="Jumlah Disetujui (Rp)"
-                                htmlFor="jumlah_disetujui"
-                                error={formErrors.jumlah_disetujui}
-                                required
-                                hint={`Diajukan: Rp ${jumlahDiajukan.toLocaleString("id-ID")}. Selisih menjadi tanggungan pasien.`}
-                            >
-                                <Input
-                                    id="jumlah_disetujui"
-                                    name="jumlah_disetujui"
-                                    type="number"
-                                    min={0}
-                                    max={jumlahDiajukan}
-                                    defaultValue={jumlahDiajukan}
-                                    required
-                                />
-                            </FormField>
-                        )}
-                        <FormField
-                            label="Catatan"
-                            htmlFor="catatan"
-                            error={formErrors.catatan}
-                        >
-                            <Textarea
-                                id="catatan"
-                                name="catatan"
-                                rows={2}
-                                placeholder="Mis. klaim disetujui sebagian karena tindakan tidak tercakup."
-                            />
-                        </FormField>
-                        <DialogButtons
-                            processing={processing}
-                            onCancel={() => onOpenChange(false)}
-                            label="Simpan Hasil"
-                        />
-                    </>
-                )}
-            </Form>
-        </DialogForm>
     );
 }
 

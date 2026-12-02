@@ -12,6 +12,8 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name.startsWith('insurance/'):
+                // Standalone demo pages that also work for guests.
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

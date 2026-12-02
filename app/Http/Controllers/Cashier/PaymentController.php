@@ -2,14 +2,11 @@
 
 namespace App\Http\Controllers\Cashier;
 
-use App\Enums\ClaimStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Cashier\CashPaymentRequest;
 use App\Http\Requests\Cashier\CloseBillRequest;
 use App\Http\Requests\Cashier\InsurancePaymentRequest;
-use App\Http\Requests\Cashier\UpdateClaimRequest;
 use App\Models\Bill;
-use App\Models\InsuranceClaim;
 use App\Models\InsurancePolicy;
 use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
@@ -47,30 +44,6 @@ class PaymentController extends Controller
         ]);
 
         return to_route('cashier.bills.show', $bill->id_kunjungan);
-    }
-
-    /**
-     * Record the insurance company's decision.
-     */
-    public function updateClaim(UpdateClaimRequest $request, InsuranceClaim $claim): RedirectResponse
-    {
-        $status = ClaimStatus::from($request->validated('status'));
-
-        $this->payments->recordClaimResult(
-            $claim,
-            $status,
-            $request->filled('jumlah_disetujui') ? $request->integer('jumlah_disetujui') : null,
-            $request->validated('catatan'),
-        );
-
-        Inertia::flash('toast', [
-            'type' => $status === ClaimStatus::Approved ? 'success' : 'warning',
-            'message' => $status === ClaimStatus::Approved
-                ? 'Klaim disetujui. Sisa pembayaran pasien telah dihitung ulang.'
-                : 'Klaim ditolak. Seluruh biaya menjadi tanggungan pasien (belum lunas).',
-        ]);
-
-        return to_route('cashier.bills.show', $claim->payment->bill->id_kunjungan);
     }
 
     /**

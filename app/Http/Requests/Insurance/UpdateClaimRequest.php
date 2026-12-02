@@ -1,8 +1,7 @@
 <?php
 
-namespace App\Http\Requests\Cashier;
+namespace App\Http\Requests\Insurance;
 
-use App\Concerns\AuthorizesCashier;
 use App\Enums\ClaimStatus;
 use App\Models\InsuranceClaim;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -10,10 +9,13 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
+/**
+ * No authorize() check: the claim confirmation page is a public
+ * demonstration of the insurance company's decision portal and is intended
+ * solely for testing (see /insurance/confirm).
+ */
 class UpdateClaimRequest extends FormRequest
 {
-    use AuthorizesCashier;
-
     /**
      * The approved amount is required for an approval.
      *

@@ -16,6 +16,7 @@ use App\Http\Controllers\Cashier\PaymentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Doctor\ExaminationController;
 use App\Http\Controllers\Doctor\QueueController;
+use App\Http\Controllers\Insurance\ClaimController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -64,7 +65,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::post('bills/{bill}/payments/cash', [PaymentController::class, 'storeCash'])->name('payments.cash');
         Route::post('bills/{bill}/payments/insurance', [PaymentController::class, 'storeInsurance'])->name('payments.insurance');
-        Route::patch('claims/{claim}', [PaymentController::class, 'updateClaim'])->name('claims.update');
         Route::post('bills/{bill}/close', [PaymentController::class, 'close'])->name('bills.close');
     });
+});
+
+// Public demonstration of the insurance claim confirmation. Intended solely
+// for testing, so no authentication is required.
+Route::prefix('insurance')->name('insurance.')->group(function () {
+    Route::get('confirm', [ClaimController::class, 'index'])->name('confirm');
+    Route::patch('claims/{claim}', [ClaimController::class, 'update'])->name('claims.update');
 });
