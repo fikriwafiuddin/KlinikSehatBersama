@@ -12,6 +12,20 @@ class StoreVisitRequest extends FormRequest
     use AuthorizesAdmin;
 
     /**
+     * The registration form pre-fills the patient sub-form with the data of
+     * the patient found by NIK, so id_pasien and pasien.* are submitted
+     * together. When an existing patient is referenced, drop the sub-form
+     * data: its NIK would fail the uniqueness rule against the very patient
+     * being registered.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->filled('id_pasien')) {
+            $this->merge(['pasien' => null]);
+        }
+    }
+
+    /**
      * Either an existing patient (id_pasien) or the data of a new patient
      * (pasien.*) must be submitted, plus the doctor and the visit date.
      *

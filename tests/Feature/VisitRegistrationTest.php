@@ -65,6 +65,68 @@ it('creates the patient from the registration form when the NIK is new', functio
         ->and(Visit::first()->id_pasien)->toBe($patient->id);
 });
 
+it('registers an existing patient even when the form pre-fills the patient data', function () {
+    $doctor = createDoctorScheduledToday();
+    $patient = Patient::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.visits.store'), [
+            'id_pasien' => $patient->id,
+            'pasien' => [
+                'nik' => $patient->nik,
+                'nama' => $patient->nama,
+                'tanggal_lahir' => $patient->tanggal_lahir->toDateString(),
+                'no_tlp' => $patient->no_tlp,
+                'alamat' => $patient->alamat,
+            ],
+            'tanggal' => today()->toDateString(),
+            'id_dokter' => $doctor->id,
+        ])
+        ->assertRedirect();
+
+    expect(Visit::count())->toBe(1)
+        ->and(Visit::first()->id_pasien)->toBe($patient->id);
+});
+
+it('creates a new patient when id_pasien is explicitly null alongside the patient data', function () {
+    $doctor = createDoctorScheduledToday();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.visits.store'), [
+            'id_pasien' => null,
+            'pasien' => [
+                'nik' => '3200000000000099',
+                'nama' => 'Pasien Baru',
+                'tanggal_lahir' => '1999-09-09',
+            ],
+            'tanggal' => today()->toDateString(),
+            'id_dokter' => $doctor->id,
+        ])
+        ->assertRedirect();
+
+    $patient = Patient::where('nik', '3200000000000099')->firstOrFail();
+
+    expect(Visit::count())->toBe(1)
+        ->and(Visit::first()->id_pasien)->toBe($patient->id);
+});
+
+it('rejects a new-patient payload whose NIK is already registered', function () {
+    $doctor = createDoctorScheduledToday();
+    $patient = Patient::factory()->create();
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.visits.store'), [
+            'pasien' => [
+                'nik' => $patient->nik,
+                'nama' => 'Nama Lain',
+                'tanggal_lahir' => '1990-01-01',
+            ],
+            'tanggal' => today()->toDateString(),
+            'id_dokter' => $doctor->id,
+        ])
+        ->assertSessionHasErrors(['pasien.nik' => 'NIK sudah terdaftar. Gunakan data pasien yang sudah ada.']);
+});
+
 it('issues increasing queue numbers per doctor and date and never reuses them', function () {
     $doctor = createDoctorScheduledToday();
     $otherDoctor = createDoctorScheduledToday();
