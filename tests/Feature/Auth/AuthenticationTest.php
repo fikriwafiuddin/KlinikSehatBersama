@@ -10,6 +10,12 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
+test('authenticated users are redirected from the login screen to the dashboard', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('login'))->assertRedirect(route('dashboard'));
+});
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
