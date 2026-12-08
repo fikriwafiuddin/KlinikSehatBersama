@@ -66,6 +66,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('bills/{bill}/payments/cash', [PaymentController::class, 'storeCash'])->name('payments.cash');
         Route::post('bills/{bill}/payments/insurance', [PaymentController::class, 'storeInsurance'])->name('payments.insurance');
         Route::post('bills/{bill}/close', [PaymentController::class, 'close'])->name('bills.close');
+
+        Route::get('bills/{bill}/receipt', [BillController::class, 'receipt'])->name('bills.receipt');
+        Route::get('bills/{bill}/usage', [BillController::class, 'usage'])->name('bills.usage');
     });
 });
 

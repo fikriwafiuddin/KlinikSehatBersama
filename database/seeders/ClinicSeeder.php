@@ -172,6 +172,21 @@ class ClinicSeeder extends Seeder
             ['kunci' => ClinicSetting::REGISTRATION_FEE],
             ['nilai' => '50000'],
         );
+
+        ClinicSetting::firstOrCreate(
+            ['kunci' => ClinicSetting::CLINIC_NAME],
+            ['nilai' => 'Klinik Sehat Bersama'],
+        );
+
+        ClinicSetting::firstOrCreate(
+            ['kunci' => ClinicSetting::CLINIC_ADDRESS],
+            ['nilai' => 'Jl. Soekarno Hatta No. 45, Malang, Jawa Timur'],
+        );
+
+        ClinicSetting::firstOrCreate(
+            ['kunci' => ClinicSetting::CLINIC_PHONE],
+            ['nilai' => '0341-555123'],
+        );
     }
 
     /**

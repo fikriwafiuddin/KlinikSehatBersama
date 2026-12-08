@@ -34,4 +34,15 @@ class ClinicSetting extends Model
      * @var string
      */
     public const REGISTRATION_FEE = 'biaya_pendaftaran';
+
+    /**
+     * Setting keys for the clinic identity printed on documents.
+     *
+     * @var string
+     */
+    public const CLINIC_NAME = 'nama_klinik';
+
+    public const CLINIC_ADDRESS = 'alamat_klinik';
+
+    public const CLINIC_PHONE = 'telepon_klinik';
 }

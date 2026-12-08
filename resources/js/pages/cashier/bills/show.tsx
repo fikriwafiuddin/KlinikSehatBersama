@@ -3,7 +3,9 @@ import {
     ArrowLeft,
     Banknote,
     Calculator,
+    ClipboardList,
     Lock,
+    Printer,
     Save,
     ShieldCheck,
 } from "lucide-react";
@@ -23,10 +25,9 @@ import { PageHeader } from "@/components/clinic/page-header";
 import { StatusBadge } from "@/components/clinic/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { index } from "@/routes/cashier/bills";
+import { index, receipt, usage } from "@/routes/cashier/bills";
 import type {
     BillItem,
     BillSummary,
@@ -277,17 +278,49 @@ export default function BillShow({ visit, summary }: Props) {
                         {bill && summary && (
                             <>
                                 {bill.status === "ditutup" && (
-                                    <AlertBox
-                                        tone="success"
-                                        title="Transaksi ditutup"
-                                    >
-                                        Ditutup pada{" "}
-                                        {formatDateTime(bill.tanggal_tutup)}
-                                        {bill.catatan_tutup
-                                            ? ` — ${bill.catatan_tutup}`
-                                            : ""}
-                                        .
-                                    </AlertBox>
+                                    <div className="space-y-3">
+                                        <AlertBox
+                                            tone="success"
+                                            title="Transaksi ditutup"
+                                        >
+                                            Ditutup pada{" "}
+                                            {formatDateTime(bill.tanggal_tutup)}
+                                            {bill.catatan_tutup
+                                                ? ` — ${bill.catatan_tutup}`
+                                                : ""}
+                                            .
+                                        </AlertBox>
+                                        <div className="flex flex-wrap gap-2">
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                asChild
+                                            >
+                                                <a
+                                                    href={receipt(bill.id).url}
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    <Printer />
+                                                    Cetak Struk
+                                                </a>
+                                            </Button>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                asChild
+                                            >
+                                                <a
+                                                    href={usage(bill.id).url}
+                                                    target="_blank"
+                                                    rel="noopener"
+                                                >
+                                                    <ClipboardList />
+                                                    Cetak Resep Obat
+                                                </a>
+                                            </Button>
+                                        </div>
+                                    </div>
                                 )}
 
                                 <FormCard

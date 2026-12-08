@@ -165,6 +165,8 @@ export type BillItem = {
     id_tagihan: number;
     jenis_biaya: 'pendaftaran' | 'pemeriksaan' | 'tindakan' | 'obat';
     nama_biaya: string;
+    referensi_tipe: 'tindakan_kunjungan' | 'detail_resep' | null;
+    referensi_id: number | null;
     nominal: number;
     ditanggung_asuransi: number;
     ditanggung_pasien: number;
@@ -266,6 +268,24 @@ export type BillFilters = {
     q: string;
     tanggal: string;
     status: string;
+};
+
+export type ClinicInfo = {
+    name: string;
+    address: string;
+    phone: string;
+};
+
+export type UsageLine = {
+    jenis: 'pendaftaran' | 'pemeriksaan' | 'tindakan' | 'obat';
+    nama: string;
+    kode: string | null;
+    jumlah: number;
+    harga_satuan: number;
+    nominal: number;
+    ditanggung_asuransi: number;
+    ditanggung_pasien: number;
+    aturan_pakai: string | null;
 };
 
 export type MedicineOption = Pick<

@@ -141,3 +141,16 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Print documents (struk, catatan pemakaian): A5 portrait with a small
+   margin so the browser print dialog needs no manual setup. */
+@media print {
+    @page {
+        size: A5 portrait;
+        margin: 10mm;
+    }
+
+    body {
+        background: white !important;
+    }
+}

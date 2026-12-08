@@ -45,4 +45,28 @@ class ClinicSettingService
     {
         return $this->getInt(ClinicSetting::REGISTRATION_FEE, 0);
     }
+
+    /**
+     * Clinic name shown on printed documents.
+     */
+    public function clinicName(): string
+    {
+        return $this->get(ClinicSetting::CLINIC_NAME, config('app.name'));
+    }
+
+    /**
+     * Clinic address shown on printed documents.
+     */
+    public function clinicAddress(): string
+    {
+        return $this->get(ClinicSetting::CLINIC_ADDRESS);
+    }
+
+    /**
+     * Clinic phone number shown on printed documents.
+     */
+    public function clinicPhone(): string
+    {
+        return $this->get(ClinicSetting::CLINIC_PHONE);
+    }
 }
