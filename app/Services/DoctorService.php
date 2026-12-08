@@ -2,15 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\UserRole;
 use App\Enums\VisitStatus;
 use App\Models\Doctor;
 use App\Models\PracticeSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class DoctorService
 {
+    public function __construct(private readonly UserService $users) {}
+
     /**
      * Paginate doctors with their weekly schedules.
      *
@@ -28,13 +33,27 @@ class DoctorService
     }
 
     /**
-     * Create a new doctor.
+     * Create a new doctor and optionally a linked doctor user account.
      *
      * @param  array<string, mixed>  $data
      */
     public function create(array $data): Doctor
     {
-        return Doctor::create($data);
+        return DB::transaction(function () use ($data): Doctor {
+            $doctor = Doctor::create(Arr::only($data, ['nama', 'spesialisasi', 'biaya_pemeriksaan']));
+
+            if (! empty($data['email']) && ! empty($data['password'])) {
+                $this->users->create([
+                    'name' => $doctor->nama,
+                    'email' => $data['email'],
+                    'password' => $data['password'],
+                    'peran' => UserRole::Doctor->value,
+                    'id_dokter' => $doctor->id,
+                ]);
+            }
+
+            return $doctor;
+        });
     }
 
     /**

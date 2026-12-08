@@ -40,9 +40,14 @@ class DoctorController extends Controller
      */
     public function store(StoreDoctorRequest $request): RedirectResponse
     {
-        $doctor = $this->doctors->create($request->validated());
+        $validated = $request->validated();
+        $doctor = $this->doctors->create($validated);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Data dokter berhasil disimpan.']);
+        $message = ! empty($validated['email'])
+            ? 'Data dokter dan akun login berhasil disimpan.'
+            : 'Data dokter berhasil disimpan.';
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $message]);
 
         return to_route('admin.doctors.edit', $doctor);
     }

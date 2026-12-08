@@ -20,6 +20,47 @@ it('stores a doctor and redirects to its edit page', function () {
     expect(Doctor::where('nama', 'dr. Siti Rahma')->value('biaya_pemeriksaan'))->toBe(90000);
 });
 
+it('stores a doctor together with a linked doctor user account', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.doctors.store'), [
+            'nama' => 'dr. Budi Santoso',
+            'spesialisasi' => 'Penyakit Dalam',
+            'biaya_pemeriksaan' => 120000,
+            'create_account' => true,
+            'email' => 'budi@klinik.id',
+            'password' => 'password123',
+        ])
+        ->assertRedirect(route('admin.doctors.edit', Doctor::firstWhere('nama', 'dr. Budi Santoso')));
+
+    $doctor = Doctor::firstWhere('nama', 'dr. Budi Santoso');
+    $user = User::firstWhere('email', 'budi@klinik.id');
+
+    expect($doctor)->not->toBeNull()
+        ->and($user)->not->toBeNull()
+        ->and($user->name)->toBe('dr. Budi Santoso')
+        ->and($user->peran)->toBe(UserRole::Doctor)
+        ->and($user->id_dokter)->toBe($doctor->id);
+});
+
+it('validates doctor account fields when create_account is enabled', function () {
+    User::factory()->create(['email' => 'existing@klinik.id']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->post(route('admin.doctors.store'), [
+            'nama' => 'dr. Ani',
+            'biaya_pemeriksaan' => 75000,
+            'create_account' => true,
+            'email' => 'existing@klinik.id',
+            'password' => 'short',
+        ])
+        ->assertSessionHasErrors([
+            'email' => 'Email sudah terdaftar.',
+            'password' => 'Kata sandi minimal 8 karakter.',
+        ]);
+
+    expect(Doctor::where('nama', 'dr. Ani')->exists())->toBeFalse();
+});
+
 it('validates doctor input with Indonesian messages', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->post(route('admin.doctors.store'), ['biaya_pemeriksaan' => -5])
