@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ClinicSettingController;
+use App\Http\Controllers\Admin\DiagnosisController;
 use App\Http\Controllers\Admin\DoctorAttendanceController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\DoctorScheduleController;
@@ -41,6 +42,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::resource('medicines', MedicineController::class)->except(['create', 'edit', 'show']);
         Route::resource('actions', MedicalActionController::class)->except(['create', 'edit', 'show']);
+        Route::resource('diagnoses', DiagnosisController::class)->except(['create', 'edit', 'show']);
         Route::resource('users', UserController::class)->only(['index', 'store', 'update']);
 
         Route::get('settings', [ClinicSettingController::class, 'index'])->name('settings.index');

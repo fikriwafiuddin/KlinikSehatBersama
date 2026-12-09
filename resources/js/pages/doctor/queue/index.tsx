@@ -18,7 +18,9 @@ type Props = {
 };
 
 export default function DoctorQueue({ visits, counts }: Props) {
-    const current = visits.find((visit) => visit.status === "sedang diperiksa");
+    const current = visits
+        .reverse()
+        .find((visit) => visit.status === "sedang diperiksa");
 
     const columns: Column<Visit>[] = [
         {

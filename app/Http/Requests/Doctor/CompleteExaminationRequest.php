@@ -23,8 +23,7 @@ class CompleteExaminationRequest extends FormRequest
             'hasil_pemeriksaan' => ['required', 'string', 'max:2000'],
             'catatan_tambahan' => ['nullable', 'string', 'max:2000'],
             'diagnoses' => ['required', 'array', 'min:1'],
-            'diagnoses.*.kode_diagnosis' => ['required', 'string', 'max:20'],
-            'diagnoses.*.nama_diagnosis' => ['required', 'string', 'max:150'],
+            'diagnoses.*.id_diagnosis' => ['required', 'integer', Rule::exists('diagnosis', 'id')],
             'tindakan' => ['nullable', 'array'],
             'tindakan.*.id_tindakan' => ['required', 'integer', Rule::exists('tindakan', 'id')],
             'tindakan.*.jumlah' => ['required', 'integer', 'min:1', 'max:100'],
@@ -49,10 +48,8 @@ class CompleteExaminationRequest extends FormRequest
 
             'diagnoses.required' => 'Minimal satu diagnosis harus dicatat.',
             'diagnoses.min' => 'Minimal satu diagnosis harus dicatat.',
-            'diagnoses.*.kode_diagnosis.required' => 'Kode diagnosis harus diisi.',
-            'diagnoses.*.kode_diagnosis.max' => 'Kode diagnosis tidak boleh lebih dari 20 karakter.',
-            'diagnoses.*.nama_diagnosis.required' => 'Nama diagnosis harus diisi.',
-            'diagnoses.*.nama_diagnosis.max' => 'Nama diagnosis tidak boleh lebih dari 150 karakter.',
+            'diagnoses.*.id_diagnosis.required' => 'Pilih diagnosis.',
+            'diagnoses.*.id_diagnosis.exists' => 'Diagnosis tidak ditemukan.',
 
             'tindakan.*.id_tindakan.required' => 'Pilih tindakan.',
             'tindakan.*.id_tindakan.exists' => 'Tindakan tidak ditemukan.',

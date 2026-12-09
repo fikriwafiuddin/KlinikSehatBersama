@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\DayOfWeek;
 use App\Enums\UserRole;
 use App\Models\ClinicSetting;
+use App\Models\Diagnosis;
 use App\Models\Doctor;
 use App\Models\InsurancePolicy;
 use App\Models\MedicalAction;
@@ -41,6 +42,7 @@ class ClinicSeeder extends Seeder
         $this->seedPatients();
         $this->seedMedicines();
         $this->seedMedicalActions();
+        $this->seedDiagnoses();
         $this->seedTodaysVisits();
 
         $this->command?->info('Clinic demo data seeded: '.count($doctors).' doctors, '.Visit::count().' visits.');
@@ -166,6 +168,24 @@ class ClinicSeeder extends Seeder
         }
     }
 
+    protected function seedDiagnoses(): void
+    {
+        $diagnoses = [
+            ['kode_diagnosis' => 'J00', 'nama_diagnosis' => 'Common cold (influenza)'],
+            ['kode_diagnosis' => 'J02', 'nama_diagnosis' => 'Faringitis akut'],
+            ['kode_diagnosis' => 'J18', 'nama_diagnosis' => 'Pneumonia'],
+            ['kode_diagnosis' => 'K29', 'nama_diagnosis' => 'Gastritis'],
+            ['kode_diagnosis' => 'R50', 'nama_diagnosis' => 'Demam'],
+            ['kode_diagnosis' => 'M54', 'nama_diagnosis' => 'Dorsalgia (nyeri punggung)'],
+            ['kode_diagnosis' => 'E11', 'nama_diagnosis' => 'Diabetes melitus tipe 2'],
+            ['kode_diagnosis' => 'A91', 'nama_diagnosis' => 'Demam berdarah dengue'],
+        ];
+
+        foreach ($diagnoses as $attributes) {
+            Diagnosis::firstOrCreate(['kode_diagnosis' => $attributes['kode_diagnosis']], $attributes);
+        }
+    }
+
     protected function seedSettings(): void
     {
         ClinicSetting::firstOrCreate(
@@ -255,7 +275,7 @@ class ClinicSeeder extends Seeder
             $examinations->complete($actor($main), $rudi, $examination(
                 'Batuk dan pilek sejak tiga hari lalu.',
                 'Tenggorokan memerah, suhu 37,8°C.',
-                [['kode_diagnosis' => 'J00', 'nama_diagnosis' => 'Common cold (influenza)']],
+                [['id_diagnosis' => Diagnosis::where('kode_diagnosis', 'J00')->value('id')]],
                 [['id_tindakan' => MedicalAction::where('kode_tindakan', 'TD-001')->value('id'), 'jumlah' => 1]],
             ));
             $prescriptions->store($rudi->refresh(), [
@@ -270,7 +290,10 @@ class ClinicSeeder extends Seeder
             $examinations->complete($actor($main), $budi, $examination(
                 'Demam dan sakit kepala sejak dua hari lalu.',
                 'Suhu 38,5°C, tenggorokan memerah.',
-                [['kode_diagnosis' => 'R50', 'nama_diagnosis' => 'Demam'], ['kode_diagnosis' => 'J02', 'nama_diagnosis' => 'Faringitis akut']],
+                [
+                    ['id_diagnosis' => Diagnosis::where('kode_diagnosis', 'R50')->value('id')],
+                    ['id_diagnosis' => Diagnosis::where('kode_diagnosis', 'J02')->value('id')],
+                ],
                 [['id_tindakan' => MedicalAction::where('kode_tindakan', 'TD-001')->value('id'), 'jumlah' => 1]],
             ));
             $prescriptions->store($budi->refresh(), [
@@ -286,7 +309,7 @@ class ClinicSeeder extends Seeder
             $examinations->complete($actor($main), $siti, $examination(
                 'Anak menangis dan tarik napas cepat.',
                 'Napas 40x/menit, rales di kedua paru.',
-                [['kode_diagnosis' => 'J18', 'nama_diagnosis' => 'Pneumonia']],
+                [['id_diagnosis' => Diagnosis::where('kode_diagnosis', 'J18')->value('id')]],
                 [['id_tindakan' => MedicalAction::where('kode_tindakan', 'TD-003')->value('id'), 'jumlah' => 1]],
             ));
             $billing->generate($siti->refresh());
@@ -298,7 +321,7 @@ class ClinicSeeder extends Seeder
             $examinations->complete($actor($main), $agus, $examination(
                 'Nyeri ulu hati setelah makan.',
                 'Epigastrium nyeri tekan, tidak ada ikterus.',
-                [['kode_diagnosis' => 'K29', 'nama_diagnosis' => 'Gastritis']],
+                [['id_diagnosis' => Diagnosis::where('kode_diagnosis', 'K29')->value('id')]],
             ));
             $billAgus = $billing->generate($agus->refresh());
             $payments->payCash($billAgus, $payments->patientRemainder($billAgus));

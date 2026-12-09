@@ -26,15 +26,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { formatDate } from "@/lib/format";
 import { index as queueIndex } from "@/routes/doctor/queue";
-import type { MedicalActionOption, MedicineOption, Visit } from "@/types";
+import type {
+    DiagnosisOption,
+    MedicalActionOption,
+    MedicineOption,
+    Visit,
+} from "@/types";
 
 type Props = {
     visit: Visit;
+    diagnoses: DiagnosisOption[];
     actions: MedicalActionOption[];
     medicines: MedicineOption[];
 };
 
-type DiagnosisRow = { kode_diagnosis: string; nama_diagnosis: string };
+type DiagnosisRow = { id_diagnosis: string };
 type ActionRow = { id_tindakan: string; jumlah: number };
 type PrescriptionRow = {
     id_obat: string;
@@ -52,7 +58,12 @@ type ExaminationForm = {
 
 type PrescriptionForm = { items: PrescriptionRow[] };
 
-export default function DoctorVisitShow({ visit, actions, medicines }: Props) {
+export default function DoctorVisitShow({
+    visit,
+    diagnoses,
+    actions,
+    medicines,
+}: Props) {
     setLayoutProps({
         breadcrumbs: [
             { title: "Antrean Saya", href: queueIndex().url },
@@ -81,10 +92,17 @@ export default function DoctorVisitShow({ visit, actions, medicines }: Props) {
         diagnoses:
             visit.diagnoses && visit.diagnoses.length > 0
                 ? visit.diagnoses.map((diagnosis) => ({
-                      kode_diagnosis: diagnosis.kode_diagnosis,
-                      nama_diagnosis: diagnosis.nama_diagnosis,
+                      id_diagnosis: String(
+                          diagnosis.id_diagnosis ??
+                              diagnoses.find(
+                                  (option) =>
+                                      option.kode_diagnosis ===
+                                      diagnosis.kode_diagnosis,
+                              )?.id ??
+                              "",
+                      ),
                   }))
-                : [{ kode_diagnosis: "", nama_diagnosis: "" }],
+                : [{ id_diagnosis: "" }],
         tindakan: (visit.actions ?? []).map((action) => ({
             id_tindakan: String(action.id_tindakan),
             jumlah: action.jumlah,
@@ -136,6 +154,11 @@ export default function DoctorVisitShow({ visit, actions, medicines }: Props) {
             prescriptionForm.post(url);
         }
     };
+
+    const diagnosisOptions = diagnoses.map((diagnosis) => ({
+        value: String(diagnosis.id),
+        label: `${diagnosis.kode_diagnosis} — ${diagnosis.nama_diagnosis}`,
+    }));
 
     const actionOptions = actions.map((action) => ({
         value: String(action.id),
@@ -397,9 +420,7 @@ export default function DoctorVisitShow({ visit, actions, medicines }: Props) {
                                                                         .data
                                                                         .diagnoses,
                                                                     {
-                                                                        kode_diagnosis:
-                                                                            "",
-                                                                        nama_diagnosis:
+                                                                        id_diagnosis:
                                                                             "",
                                                                     },
                                                                 ],
@@ -419,108 +440,95 @@ export default function DoctorVisitShow({ visit, actions, medicines }: Props) {
                                             />
                                             <div className="space-y-2">
                                                 {examForm.data.diagnoses.map(
-                                                    (row, index) => (
-                                                        <div
-                                                            key={index}
-                                                            className="grid gap-2 sm:grid-cols-[8rem_1fr_auto]"
-                                                        >
-                                                            <Input
-                                                                placeholder="Kode (mis. J00)"
-                                                                value={
-                                                                    row.kode_diagnosis
-                                                                }
-                                                                onChange={(
-                                                                    event,
-                                                                ) =>
-                                                                    examForm.setData(
-                                                                        "diagnoses",
-                                                                        examForm.data.diagnoses.map(
-                                                                            (
-                                                                                item,
-                                                                                i,
-                                                                            ) =>
-                                                                                i ===
-                                                                                index
-                                                                                    ? {
-                                                                                          ...item,
-                                                                                          kode_diagnosis:
-                                                                                              event
-                                                                                                  .target
-                                                                                                  .value,
-                                                                                      }
-                                                                                    : item,
-                                                                        ),
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    !canExamine
-                                                                }
-                                                            />
-                                                            <Input
-                                                                placeholder="Nama diagnosis"
-                                                                value={
-                                                                    row.nama_diagnosis
-                                                                }
-                                                                onChange={(
-                                                                    event,
-                                                                ) =>
-                                                                    examForm.setData(
-                                                                        "diagnoses",
-                                                                        examForm.data.diagnoses.map(
-                                                                            (
-                                                                                item,
-                                                                                i,
-                                                                            ) =>
-                                                                                i ===
-                                                                                index
-                                                                                    ? {
-                                                                                          ...item,
-                                                                                          nama_diagnosis:
-                                                                                              event
-                                                                                                  .target
-                                                                                                  .value,
-                                                                                      }
-                                                                                    : item,
-                                                                        ),
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    !canExamine
-                                                                }
-                                                                required
-                                                            />
-                                                            <Button
-                                                                type="button"
-                                                                variant="ghost"
-                                                                size="icon-sm"
-                                                                className="text-destructive hover:text-destructive"
-                                                                aria-label="Hapus diagnosis"
-                                                                disabled={
-                                                                    !canExamine ||
-                                                                    examForm
-                                                                        .data
-                                                                        .diagnoses
-                                                                        .length ===
-                                                                        1
-                                                                }
-                                                                onClick={() =>
-                                                                    examForm.setData(
-                                                                        "diagnoses",
-                                                                        examForm.data.diagnoses.filter(
-                                                                            (
-                                                                                _,
-                                                                                i,
-                                                                            ) =>
-                                                                                i !==
-                                                                                index,
-                                                                        ),
-                                                                    )
-                                                                }
+                                                    (row, index) => {
+                                                        const rowError =
+                                                            errors[
+                                                                `diagnoses.${index}.id_diagnosis`
+                                                            ];
+
+                                                        return (
+                                                            <div
+                                                                key={index}
+                                                                className="space-y-1"
                                                             >
-                                                                <Trash2 />
-                                                            </Button>
-                                                        </div>
-                                                    ),
+                                                                <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
+                                                                    <FormSelect
+                                                                        name={`diagnoses-${index}`}
+                                                                        options={
+                                                                            diagnosisOptions
+                                                                        }
+                                                                        value={
+                                                                            row.id_diagnosis ||
+                                                                            undefined
+                                                                        }
+                                                                        onValueChange={(
+                                                                            value,
+                                                                        ) =>
+                                                                            examForm.setData(
+                                                                                "diagnoses",
+                                                                                examForm.data.diagnoses.map(
+                                                                                    (
+                                                                                        item,
+                                                                                        i,
+                                                                                    ) =>
+                                                                                        i ===
+                                                                                        index
+                                                                                            ? {
+                                                                                                  ...item,
+                                                                                                  id_diagnosis:
+                                                                                                      value,
+                                                                                              }
+                                                                                            : item,
+                                                                                ),
+                                                                            )
+                                                                        }
+                                                                        placeholder="Pilih diagnosis"
+                                                                        disabled={
+                                                                            !canExamine
+                                                                        }
+                                                                        invalid={Boolean(
+                                                                            rowError,
+                                                                        )}
+                                                                    />
+                                                                    <Button
+                                                                        type="button"
+                                                                        variant="ghost"
+                                                                        size="icon-sm"
+                                                                        className="text-destructive hover:text-destructive"
+                                                                        aria-label="Hapus diagnosis"
+                                                                        disabled={
+                                                                            !canExamine ||
+                                                                            examForm
+                                                                                .data
+                                                                                .diagnoses
+                                                                                .length ===
+                                                                                1
+                                                                        }
+                                                                        onClick={() =>
+                                                                            examForm.setData(
+                                                                                "diagnoses",
+                                                                                examForm.data.diagnoses.filter(
+                                                                                    (
+                                                                                        _,
+                                                                                        i,
+                                                                                    ) =>
+                                                                                        i !==
+                                                                                        index,
+                                                                                ),
+                                                                            )
+                                                                        }
+                                                                    >
+                                                                        <Trash2 />
+                                                                    </Button>
+                                                                </div>
+                                                                <InputError
+                                                                    message={
+                                                                        rowError
+                                                                    }
+                                                                />
+                                                            </div>
+                                                        );
+                                                    },
                                                 )}
                                             </div>
                                         </div>

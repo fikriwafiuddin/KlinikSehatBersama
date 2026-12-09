@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\BillStatus;
 use App\Enums\VisitStatus;
+use App\Models\Diagnosis;
 use App\Models\MedicalAction;
 use App\Models\User;
 use App\Models\Visit;
@@ -187,11 +188,15 @@ class ExaminationService
 
         $visit->diagnoses()->delete();
 
-        foreach ($data['diagnoses'] as $diagnosis) {
+        foreach ($data['diagnoses'] as $item) {
+            /** @var Diagnosis $diagnosis */
+            $diagnosis = Diagnosis::query()->findOrFail($item['id_diagnosis']);
+
             VisitDiagnosis::query()->create([
                 'id_kunjungan' => $visit->id,
-                'kode_diagnosis' => $diagnosis['kode_diagnosis'],
-                'nama_diagnosis' => $diagnosis['nama_diagnosis'],
+                'id_diagnosis' => $diagnosis->id,
+                'kode_diagnosis' => $diagnosis->kode_diagnosis,
+                'nama_diagnosis' => $diagnosis->nama_diagnosis,
             ]);
         }
 

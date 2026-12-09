@@ -76,6 +76,15 @@ export type MedicalAction = {
     updated_at: string;
 };
 
+export type Diagnosis = {
+    id: number;
+    kode_diagnosis: string;
+    nama_diagnosis: string;
+    visit_diagnoses_count?: number;
+    created_at: string;
+    updated_at: string;
+};
+
 export type StaffUser = {
     id: number;
     name: string;
@@ -102,6 +111,7 @@ export type VisitStatusValue =
 export type VisitDiagnosis = {
     id: number;
     id_kunjungan: number;
+    id_diagnosis: number | null;
     kode_diagnosis: string;
     nama_diagnosis: string;
 };
@@ -249,6 +259,11 @@ export type StatusOption = {
 export type MedicalActionOption = Pick<
     MedicalAction,
     'id' | 'kode_tindakan' | 'nama_tindakan' | 'tarif'
+>;
+
+export type DiagnosisOption = Pick<
+    Diagnosis,
+    'id' | 'kode_diagnosis' | 'nama_diagnosis'
 >;
 
 export type BillSummary = {

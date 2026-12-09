@@ -1,5 +1,6 @@
 import {
     CalendarClock,
+    ClipboardCheck,
     ClipboardList,
     FlaskConical,
     LayoutGrid,
@@ -15,6 +16,7 @@ import { index as billsIndex } from '@/routes/cashier/bills';
 import { index as queueIndex } from '@/routes/doctor/queue';
 import { index as actionsIndex } from '@/routes/admin/actions';
 import { index as attendanceIndex } from '@/routes/admin/attendance';
+import { index as diagnosesIndex } from '@/routes/admin/diagnoses';
 import { index as doctorsIndex } from '@/routes/admin/doctors';
 import { index as medicinesIndex } from '@/routes/admin/medicines';
 import { index as patientsIndex } from '@/routes/admin/patients';
@@ -68,6 +70,11 @@ export function buildNavGroups(peran: UserRole | null): NavGroup[] {
                         title: 'Tindakan',
                         href: actionsIndex().url,
                         icon: FlaskConical,
+                    },
+                    {
+                        title: 'Diagnosis',
+                        href: diagnosesIndex().url,
+                        icon: ClipboardCheck,
                     },
                     {
                         title: 'Obat',

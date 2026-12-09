@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Enums\VisitStatus;
 use App\Models\Bill;
 use App\Models\ClinicSetting;
+use App\Models\Diagnosis;
 use App\Models\Doctor;
 use App\Models\MedicalAction;
 use App\Models\Payment;
@@ -28,14 +29,15 @@ function doctorWithVisit(string $factoryState = 'registered'): array
 
 function examinationPayload(array $overrides = []): array
 {
+    $diagnoses = Diagnosis::factory()->count(2)->create();
+
     return [
         'keluhan' => 'Demam sejak semalam.',
         'hasil_pemeriksaan' => 'Suhu 38,5°C.',
         'catatan_tambahan' => 'Istirahat cukup.',
-        'diagnoses' => [
-            ['kode_diagnosis' => 'J00', 'nama_diagnosis' => 'Common cold'],
-            ['kode_diagnosis' => 'R50', 'nama_diagnosis' => 'Demam'],
-        ],
+        'diagnoses' => $diagnoses->map(fn (Diagnosis $diagnosis): array => [
+            'id_diagnosis' => $diagnosis->id,
+        ])->all(),
         'tindakan' => [],
         ...$overrides,
     ];
@@ -135,13 +137,13 @@ it('validates examination input with Indonesian messages', function () {
 
     $this->actingAs($user)
         ->post(route('doctor.visits.complete', $visit), [
-            'diagnoses' => [['kode_diagnosis' => '']],
+            'diagnoses' => [['id_diagnosis' => 999]],
             'tindakan' => [['id_tindakan' => 999, 'jumlah' => 0]],
         ])
         ->assertSessionHasErrors([
             'keluhan' => 'Keluhan pasien harus diisi.',
             'hasil_pemeriksaan' => 'Hasil pemeriksaan harus diisi.',
-            'diagnoses.0.nama_diagnosis' => 'Nama diagnosis harus diisi.',
+            'diagnoses.0.id_diagnosis' => 'Diagnosis tidak ditemukan.',
             'tindakan.0.id_tindakan' => 'Tindakan tidak ditemukan.',
             'tindakan.0.jumlah' => 'Jumlah tindakan minimal 1.',
         ]);

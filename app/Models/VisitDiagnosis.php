@@ -12,12 +12,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property int $id
  * @property int $id_kunjungan
+ * @property int|null $id_diagnosis
  * @property string $kode_diagnosis
  * @property string $nama_diagnosis
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['id_kunjungan', 'kode_diagnosis', 'nama_diagnosis'])]
+#[Fillable(['id_kunjungan', 'id_diagnosis', 'kode_diagnosis', 'nama_diagnosis'])]
 class VisitDiagnosis extends Model
 {
     /** @use HasFactory<VisitDiagnosisFactory> */
@@ -39,6 +40,7 @@ class VisitDiagnosis extends Model
     {
         return [
             'id_kunjungan' => 'integer',
+            'id_diagnosis' => 'integer',
         ];
     }
 
@@ -50,5 +52,15 @@ class VisitDiagnosis extends Model
     public function visit(): BelongsTo
     {
         return $this->belongsTo(Visit::class, 'id_kunjungan');
+    }
+
+    /**
+     * The master diagnosis record.
+     *
+     * @return BelongsTo<Diagnosis, $this>
+     */
+    public function diagnosis(): BelongsTo
+    {
+        return $this->belongsTo(Diagnosis::class, 'id_diagnosis');
     }
 }

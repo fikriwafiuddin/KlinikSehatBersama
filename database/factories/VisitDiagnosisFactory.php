@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Diagnosis;
 use App\Models\Visit;
 use App\Models\VisitDiagnosis;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -36,8 +37,21 @@ class VisitDiagnosisFactory extends Factory
 
         return [
             'id_kunjungan' => Visit::factory(),
+            'id_diagnosis' => null,
             'kode_diagnosis' => $kode,
             'nama_diagnosis' => $nama,
         ];
+    }
+
+    /**
+     * Link the visit diagnosis to a master diagnosis record.
+     */
+    public function forDiagnosis(Diagnosis $diagnosis): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'id_diagnosis' => $diagnosis->id,
+            'kode_diagnosis' => $diagnosis->kode_diagnosis,
+            'nama_diagnosis' => $diagnosis->nama_diagnosis,
+        ]);
     }
 }

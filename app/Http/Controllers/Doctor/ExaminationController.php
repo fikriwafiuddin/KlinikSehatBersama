@@ -7,6 +7,7 @@ use App\Http\Requests\Doctor\CompleteExaminationRequest;
 use App\Http\Requests\Doctor\StorePrescriptionRequest;
 use App\Http\Requests\Doctor\UpdateExaminationRequest;
 use App\Http\Requests\Doctor\UpdatePrescriptionRequest;
+use App\Models\Diagnosis;
 use App\Models\MedicalAction;
 use App\Models\Medicine;
 use App\Models\Prescription;
@@ -40,6 +41,7 @@ class ExaminationController extends Controller
 
         return Inertia::render('doctor/visits/show', [
             'visit' => $visit,
+            'diagnoses' => Diagnosis::query()->orderBy('nama_diagnosis')->orderBy('id')->get(['id', 'kode_diagnosis', 'nama_diagnosis']),
             'actions' => MedicalAction::query()->orderBy('nama_tindakan')->orderBy('id')->get(['id', 'kode_tindakan', 'nama_tindakan', 'tarif']),
             'medicines' => Medicine::query()->orderBy('nama_obat')->orderBy('id')->get(['id', 'kode_obat', 'nama_obat', 'harga_obat', 'stok']),
         ]);
