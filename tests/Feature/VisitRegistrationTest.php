@@ -30,6 +30,7 @@ it('registers an existing patient and issues queue number one', function () {
             'id_pasien' => $patient->id,
             'tanggal' => today()->toDateString(),
             'id_dokter' => $doctor->id,
+            'keluhan' => 'Demam dan batuk sejak kemarin.',
         ])
         ->assertRedirect();
 
@@ -38,6 +39,7 @@ it('registers an existing patient and issues queue number one', function () {
     expect($visit->id_pasien)->toBe($patient->id)
         ->and($visit->no_antrean)->toBe(1)
         ->and($visit->status)->toBe(VisitStatus::Registered)
+        ->and($visit->keluhan)->toBe('Demam dan batuk sejak kemarin.')
         ->and($visit->tanggal->toDateString())->toBe(today()->toDateString())
         ->and(session(SessionKey::FLASH_DATA)['toast']['message'])->toBe("Pendaftaran berhasil. {$patient->nama} mendapat nomor antrean 1.");
 });

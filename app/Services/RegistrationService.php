@@ -34,7 +34,7 @@ class RegistrationService
         $this->ensureNoActiveDuplicate($patient, $doctor, $date);
 
         /** @var Visit $visit */
-        $visit = DB::transaction(function () use ($patient, $doctor, $date): Visit {
+        $visit = DB::transaction(function () use ($patient, $doctor, $date, $data): Visit {
             Visit::query()
                 ->where('id_dokter', $doctor->id)
                 ->where('tanggal', $date->toDateString())
@@ -47,6 +47,7 @@ class RegistrationService
                 'tanggal' => $date->toDateString(),
                 'no_antrean' => $this->nextQueueNumber($doctor, $date),
                 'status' => VisitStatus::Registered,
+                'keluhan' => $data['keluhan'] ?? null,
             ]);
         });
 

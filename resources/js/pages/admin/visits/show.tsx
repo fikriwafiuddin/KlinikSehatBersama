@@ -84,6 +84,11 @@ export default function VisitShow({ visit }: Props) {
                                 <Row label="Status">
                                     <StatusBadge status={visit.status} />
                                 </Row>
+                                {visit.keluhan && (
+                                    <Row label="Keluhan Awal">
+                                        {visit.keluhan}
+                                    </Row>
+                                )}
                                 {visit.alasan_pembatalan && (
                                     <Row label="Alasan Pembatalan">
                                         {visit.alasan_pembatalan}

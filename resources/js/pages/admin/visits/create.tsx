@@ -32,6 +32,7 @@ type RegistrationForm = {
     };
     tanggal: string;
     id_dokter: string;
+    keluhan: string;
 };
 
 export default function VisitCreate({ nik, tanggal, pasien, doctors }: Props) {
@@ -48,6 +49,7 @@ export default function VisitCreate({ nik, tanggal, pasien, doctors }: Props) {
         },
         tanggal,
         id_dokter: "",
+        keluhan: "",
     });
 
     const doctorOptions = doctors.map((doctor) => ({
@@ -386,6 +388,25 @@ export default function VisitCreate({ nik, tanggal, pasien, doctors }: Props) {
                                         />
                                     </FormField>
                                 </div>
+
+                                <FormField
+                                    label="Keluhan Pertama Pasien"
+                                    htmlFor="reg-keluhan"
+                                    error={errors.keluhan}
+                                >
+                                    <Textarea
+                                        id="reg-keluhan"
+                                        value={form.data.keluhan}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                "keluhan",
+                                                event.target.value,
+                                            )
+                                        }
+                                        rows={3}
+                                        placeholder="Catat keluhan awal yang disampaikan pasien (opsional)..."
+                                    />
+                                </FormField>
 
                                 {doctors.length === 0 && (
                                     <AlertBox tone="warning">

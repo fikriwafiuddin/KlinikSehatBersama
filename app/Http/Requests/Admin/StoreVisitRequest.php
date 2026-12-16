@@ -42,6 +42,7 @@ class StoreVisitRequest extends FormRequest
             'pasien.alamat' => ['nullable', 'string', 'max:500'],
             'tanggal' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'id_dokter' => ['required', 'integer', Rule::exists('dokter', 'id')],
+            'keluhan' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -77,6 +78,8 @@ class StoreVisitRequest extends FormRequest
             'id_dokter.required' => 'Pilih dokter tujuan.',
             'id_dokter.integer' => 'Data dokter tidak valid.',
             'id_dokter.exists' => 'Dokter tidak ditemukan.',
+
+            'keluhan.max' => 'Keluhan tidak boleh lebih dari 2000 karakter.',
         ];
     }
 }
